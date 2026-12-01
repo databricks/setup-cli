@@ -94,8 +94,9 @@ echo "Installed $("$TARGET/databricks" -v) at $TARGET/databricks."
 # Skip it on Databricks Runtime and in CI, where nobody reads it.
 if [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ]; then
     echo
-    echo "Using a coding agent (Claude Code, Cursor, Codex, ...)?"
-    echo "Give it Databricks skills:"
+    echo "✦ Make your coding agents work better with Databricks"
+    echo
+    echo "Install Databricks AI tools for Claude Code, Cursor, Codex and more:"
     echo "  databricks aitools install"
 fi
 
