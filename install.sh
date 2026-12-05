@@ -90,14 +90,33 @@ chmod +x ./databricks
 cp ./databricks "$TARGET"
 echo "Installed $("$TARGET/databricks" -v) at $TARGET/databricks."
 
+# Reports whether $1 is a value the CLI reads as true: 1, t, T, true, TRUE,
+# True, or yes or on in any case.
+is_true() {
+    case "$1" in
+    1 | t | T | true | TRUE | True) return 0 ;;
+    esac
+    case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" in
+    yes | on) return 0 ;;
+    esac
+    return 1
+}
+
 # Point the user to Databricks AI tools for their coding agents.
-# Skip it on Databricks Runtime and in CI, where nobody reads it.
-if [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ]; then
+# Skip it on Databricks Runtime and in CI, where nobody reads it, and when
+# DATABRICKS_CLI_DISABLE_AGENT_FEATURES or DATABRICKS_NOT_AN_AGENT is true,
+# which hide the CLI's own pointers to aitools install.
+if [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ] &&
+    ! is_true "$DATABRICKS_CLI_DISABLE_AGENT_FEATURES" &&
+    ! is_true "$DATABRICKS_NOT_AN_AGENT"; then
     echo
     echo "✦ Make your coding agents work better with Databricks"
     echo
     echo "Install Databricks AI tools for Claude Code, Cursor, Codex and more:"
     echo "  databricks aitools install"
+    echo
+    echo "To update plugins, run:"
+    echo "  databricks aitools update"
 fi
 
 # Clean up temporary directory.
