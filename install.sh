@@ -122,6 +122,6 @@ if [ -t 1 ] && [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ] &&
     echo "Install Databricks AI tools for Claude Code, Cursor, Codex and more:"
     echo "  databricks aitools install"
     echo
-    echo "To update plugins, run:"
+    echo "To update AI tools, run:"
     echo "  databricks aitools update"
 fi
