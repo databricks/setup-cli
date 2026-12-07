@@ -93,3 +93,35 @@ echo "Installed $("$TARGET/databricks" -v) at $TARGET/databricks."
 # Clean up temporary directory.
 cd "$OLDPWD"
 rm -rf "$tmpdir" || true
+
+# Reports whether $1 is a value the CLI reads as true: 1, t, T, true, TRUE,
+# True, or yes or on in any case.
+is_true() {
+    case "$1" in
+    1 | t | T | true | TRUE | True) return 0 ;;
+    esac
+    case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" in
+    yes | on) return 0 ;;
+    esac
+    return 1
+}
+
+# Point the user to Databricks AI tools for their coding agents, after the
+# cleanup so that output that stops early can't skip the cleanup. Skip it
+# where nobody reads it: when stdout isn't a terminal (Docker builds,
+# provisioning), on Databricks Runtime and in CI. Also skip it when
+# DATABRICKS_CLI_DISABLE_AGENT_FEATURES or DATABRICKS_NOT_AN_AGENT is true,
+# as the CLI hides its own pointers then. sudo drops these variables unless
+# it keeps the environment (sudo -E).
+if [ -t 1 ] && [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ] &&
+    ! is_true "$DATABRICKS_CLI_DISABLE_AGENT_FEATURES" &&
+    ! is_true "$DATABRICKS_NOT_AN_AGENT"; then
+    echo
+    echo "✦ Make your coding agents work better with Databricks"
+    echo
+    echo "Install Databricks AI tools for Claude Code, Cursor, Codex and more:"
+    echo "  databricks aitools install"
+    echo
+    echo "Skills update automatically with each new CLI version. To update plugins, run:"
+    echo "  databricks aitools update"
+fi
