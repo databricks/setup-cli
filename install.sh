@@ -90,8 +90,10 @@ chmod +x ./databricks
 cp ./databricks "$TARGET"
 echo "Installed $("$TARGET/databricks" -v) at $TARGET/databricks."
 
-# Clean up temporary directory.
-cd "$OLDPWD"
+# Clean up temporary directory. The CLI is installed by now, so a start
+# directory we can't return to (removed, or unreachable on a network or FUSE
+# mount) must not fail the install.
+cd "$OLDPWD" || true
 rm -rf "$tmpdir" || true
 
 # Reports whether $1 is a value the CLI reads as true: 1, t, T, true, TRUE,
