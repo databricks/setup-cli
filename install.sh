@@ -106,6 +106,14 @@ is_true() {
     return 1
 }
 
+# Reports whether an AI coding agent runs this script, the way the CLI detects
+# one (useragent/agent.go in databricks-sdk-go): one of these variables is set,
+# or AGENT or AI_AGENT isn't empty.
+is_agent() {
+    [ -n "$AGENT" ] || [ -n "$AI_AGENT" ] ||
+        env | grep -Eq '^(AMP_CURRENT_THREAD_ID|ANTIGRAVITY_AGENT|AUGMENT_AGENT|CLAUDECODE|CLINE_ACTIVE|CODEX_CI|COPILOT_CLI|CURSOR_AGENT|GEMINI_CLI|GOOSE_TERMINAL|KIRO|OPENCLAW_SHELL|OPENCODE|PI_CODING_AGENT|VSCODE_AGENT|WINDSURF_AGENT)='
+}
+
 # Point the user to Databricks AI tools for their coding agents, after the
 # cleanup so that output that stops early can't skip the cleanup. Skip it
 # where nobody reads it: when stdout isn't a terminal (Docker builds,
@@ -116,8 +124,20 @@ is_true() {
 if [ -t 1 ] && [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ] &&
     ! is_true "$DATABRICKS_CLI_DISABLE_AGENT_FEATURES" &&
     ! is_true "$DATABRICKS_NOT_AN_AGENT"; then
+    # Suggest Genie Code CLI only to people, since agents act on the install
+    # commands they read, and only to people who don't have it yet. Its curl
+    # installer doesn't run in Git Bash, so Windows gets its PowerShell one.
+    if ! is_agent && ! command -v genie >/dev/null 2>&1; then
+        echo
+        echo "✦ Try Genie Code CLI, a local coding agent specialized for data and AI work:"
+        if [ "$OS" = "MINGW64_NT" ]; then
+            echo "  powershell -ExecutionPolicy Bypass -c \"irm https://github.com/databricks/genie-code-cli/releases/latest/download/install.ps1 | iex\""
+        else
+            echo "  curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash"
+        fi
+    fi
     echo
-    echo "✦ Make your coding agents work better with Databricks"
+    echo "✦ Make your existing coding agents work better with Databricks"
     echo
     echo "Install Databricks AI tools for Claude Code, Cursor, Codex and more:"
     echo "  databricks aitools install"
