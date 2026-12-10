@@ -125,16 +125,19 @@ if [ -t 1 ] && [ -z "$DATABRICKS_RUNTIME_VERSION" ] && [ -z "$CI" ] &&
     ! is_true "$DATABRICKS_CLI_DISABLE_AGENT_FEATURES" &&
     ! is_true "$DATABRICKS_NOT_AN_AGENT"; then
     # Suggest Genie Code CLI only to people, since agents act on the install
-    # commands they read, and only to people who don't have it yet. Its curl
-    # installer doesn't run in Git Bash, so Windows gets its PowerShell one.
+    # commands they read, and only to people who don't have it yet. The text
+    # matches the Databricks CLI's own Genie Code CLI tip.
     if ! is_agent && ! command -v genie >/dev/null 2>&1; then
         echo
-        echo "✦ Try Genie Code CLI, a local coding agent specialized for data and AI work:"
-        if [ "$OS" = "MINGW64_NT" ]; then
-            echo "  powershell -ExecutionPolicy Bypass -c \"irm https://github.com/databricks/genie-code-cli/releases/latest/download/install.ps1 | iex\""
-        else
-            echo "  curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash"
-        fi
+        echo "✦ Try Genie Code CLI, a local coding agent specialized for data and AI work,"
+        echo "with access to your business context. Use it to edit local files, build"
+        echo "resources like apps and pipelines, and answer natural language questions about"
+        echo "your data."
+        echo "Install Genie Code CLI with the command for your operating system."
+        echo "macOS or Linux: curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash"
+        echo "Windows: powershell -ExecutionPolicy Bypass -c \"irm https://github.com/databricks/genie-code-cli/releases/latest/download/install.ps1 | iex\""
+        echo "Then run genie in your project folder to get started."
+        echo "Learn more: https://docs.databricks.com/aws/en/genie-code/genie-code-cli"
     fi
     echo
     echo "✦ Make your existing coding agents work better with Databricks"
