@@ -80,27 +80,10 @@ tmpdir="$(mktemp -d)"
 cd "$tmpdir"
 
 # Download release archive.
-curl -fsSL -O "https://github.com/databricks/cli/releases/download/v${VERSION}/${FILE}.zip"
+curl -fsSL -O "https://github.com/databricks/cli/releases/download/v${VERSION}/${FILE}.tar.gz"
 
-# Extract the release archive. Git for Windows may not include unzip.
-if command -v unzip >/dev/null 2>&1; then
-    unzip -q "${FILE}.zip"
-else
-    windows_tar=/c/Windows/System32/tar.exe
-    if [ "$OS" = MINGW64_NT ] && command -v cygpath >/dev/null 2>&1; then
-        windows_root=$(cygpath -u "${SYSTEMROOT:-${WINDIR:-C:\\Windows}}") && windows_tar="$windows_root/System32/tar.exe"
-    fi
-    if [ "$OS" = MINGW64_NT ] && [ -x "$windows_tar" ]; then
-        "$windows_tar" -xf "${FILE}.zip"
-    elif command -v bsdtar >/dev/null 2>&1; then
-        bsdtar -xf "${FILE}.zip"
-    elif command -v python3 >/dev/null 2>&1; then
-        python3 -I -m zipfile -e "${FILE}.zip" .
-    else
-        echo "Error: unzip is required to extract the archive (or install bsdtar or python3)." >&2
-        exit 1
-    fi
-fi
+# Extract the release archive.
+tar -xzf "${FILE}.tar.gz"
 
 # Add databricks to path.
 chmod +x ./databricks
